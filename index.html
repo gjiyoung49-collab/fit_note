@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>핏노트 (FitNote) — 나만의 사이즈 비교 노트</title>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F0EA;
+      --border: #E8E5DF;
+      --border-strong: #D5D0C6;
+      --ink: #1C1C1E;
+      --ink-secondary: #6E6D6A;
+      --ink-muted: #989690;
+
+      /* Fit Status Accents */
+      --sage: #3F7A5D;
+      --sage-bg: #EBF3EE;
+      --sage-border: #CFE2D7;
+
+      --slate: #3A6484;
+      --slate-bg: #ECF2F7;
+      --slate-border: #CCDCE8;
+
+      --amber: #B46924;
+      --amber-bg: #FBF1E6;
+      --amber-border: #F0D9BF;
+
+      --rose: #B44853;
+      --rose-bg: #FAECEE;
+      --rose-border: #EED0D3;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(28, 28, 30, 0.04);
+      --shadow-md: 0 6px 20px rgba(28, 28, 30, 0.06);
+      --shadow-lg: 0 14px 36px rgba(28, 28, 30, 0.12);
+      --header-h: 62px;
+      --bottom-nav-h: 66px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Layout & Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: rgba(247, 246, 242, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .brand-ko {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .brand-en {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    /* Desktop Header Tabs */
+    .desktop-nav {
+      display: none;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .desktop-nav button {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .desktop-nav button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .unit-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .unit-switch span {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      color: var(--ink-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .unit-switch span.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px calc(var(--bottom-nav-h) + 40px);
+    }
+
+    @media (min-width: 769px) {
+      .desktop-nav {
+        display: inline-flex;
+      }
+      .mobile-bottom-nav {
+        display: none !important;
+      }
+      .main-container {
+        padding: 28px 24px 64px;
+      }
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottom-nav-h);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mobile-bottom-nav button {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .mobile-bottom-nav button.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .mobile-bottom-nav svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 1.8;
+    }
+
+    /* Tab Panes */
+    .tab-pane {
+      display: none;
+      animation: fadeUp 0.22s ease;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Cards */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-compact {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 0 16px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2f2f32;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-soft {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: transparent;
+    }
+    .btn-soft:hover {
+      background: #EAE7DF;
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .btn-icon.starred {
+      color: #C78A24;
+      border-color: #EAD2A2;
+      background: #FCF6E9;
+    }
+
+    /* Pills & Badges */
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      min-height: 38px;
+    }
+
+    .pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge-neutral {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+    .badge-dark {
+      background: var(--ink);
+      color: #fff;
+    }
+    .badge-sage {
+      background: var(--sage-bg);
+      color: var(--sage);
+      border: 1px solid var(--sage-border);
+    }
+    .badge-slate {
+      background: var(--slate-bg);
+      color: var(--slate);
+      border: 1px solid var(--slate-border);
+    }
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+    .badge-rose {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* Notice Banner */
+    .sample-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #EFECE5;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    /* Filters Bar */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-filter-row {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .search-filter-row {
+        grid-template-columns: 1fr 122px;
+      }
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(28, 28, 30, 0.06);
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* Closet Summary Strip */
+    .quick-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    /* Closet Grid */
+    .closet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .closet-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .garment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .garment-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .garment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .garment-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .garment-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .garment-brand {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .measure-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .m-chip {
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .m-chip span {
+      color: var(--ink-secondary);
+    }
+    .m-chip strong {
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .garment-meta {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+
+    .garment-memo {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin: 0;
+    }
+
+    .garment-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .garment-actions-right {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Compare Tab Layout */
+    .compare-step {
+      margin-bottom: 18px;
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .baseline-preview {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .candidate-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .candidate-grid-wrap {
+      overflow-x: auto;
+      margin: 0 -4px;
+      padding: 0 4px 6px;
+    }
+
+    .candidate-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 440px;
+    }
+
+    .candidate-table th, .candidate-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .candidate-table th:first-child,
+    .candidate-table td:first-child {
+      text-align: left;
+      width: 112px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-left: 4px;
+    }
+
+    .cand-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .cand-name-input {
+      width: 66px;
+      min-height: 32px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      padding: 2px 6px;
+    }
+
+    .cand-val-input {
+      width: 78px;
+      min-height: 38px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      background: var(--surface);
+      font-weight: 500;
+    }
+    .cand-val-input:focus {
+      border-color: var(--ink);
+      outline: none;
+    }
+
+    /* Winner Card */
+    .winner-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4F7F5 100%);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .winner-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .winner-size {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .winner-summary {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* Comparison Results Grid */
+    .results-viz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .results-viz-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .compare-res-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 420px;
+    }
+    .compare-res-table th {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border-strong);
+      text-align: center;
+    }
+    .compare-res-table th:first-child,
+    .compare-res-table td:first-child {
+      text-align: left;
+      padding-left: 4px;
+    }
+    .compare-res-table td {
+      padding: 11px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 13.5px;
+    }
+    .compare-res-table tr.selected-col-highlight th.active-col,
+    .compare-res-table td.active-col {
+      background: rgba(242, 240, 234, 0.55);
+    }
+
+    /* Bar Chart */
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-baseline-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2.5px;
+      background: var(--ink);
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    /* SVG Silhouette Container */
+    .silhouette-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: none;
+      border: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .accordion-content {
+      display: none;
+      padding: 0 16px 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .accordion-item.open .accordion-content {
+      display: block;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .form-grid-single-mobile {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .half-helper-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .half-helper-btn:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Modal / Drawer */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 28, 30, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: sheetUp 0.22s ease;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    @media (min-width: 769px) {
+      .toast-container {
+        bottom: 24px;
+      }
+    }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+      animation: fadeUp 0.2s ease;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state h3 {
+      margin: 8px 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* ===== AI Screenshot Import Styles ===== */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .step-indicator .si-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .step-indicator .si-item.active {
+      color: var(--ink);
+    }
+    .step-indicator .si-item.done {
+      color: var(--sage);
+    }
+    .step-indicator .si-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      color: #fff;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+    .step-indicator .si-item.active .si-num {
+      background: var(--ink);
+    }
+    .step-indicator .si-item.done .si-num {
+      background: var(--sage);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--ink);
+      background: #EFECE5;
+    }
+    .dropzone-icon {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .ai-loading-box {
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .ai-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border-strong);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ai-preview-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+    .ai-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      cursor: zoom-in;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .ai-edit-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 440px;
+      font-size: 13px;
+    }
+    .ai-edit-table th,
+    .ai-edit-table td {
+      padding: 7px 5px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .ai-edit-table th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ai-edit-table input[type="text"] {
+      width: 64px;
+      min-height: 32px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 4px;
+      background: #fff;
+      font-weight: 500;
+    }
+    .ai-edit-table input[type="text"]:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .size-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .size-pick-chip {
+      min-width: 64px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .size-pick-chip:hover {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .size-pick-chip.selected {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .ai-error-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .circ-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--slate-bg);
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .highlight-autofill {
+      animation: autofillGlow 2s ease;
+    }
+    @keyframes autofillGlow {
+      0% { background-color: var(--sage-bg); border-color: var(--sage); box-shadow: 0 0 0 3px rgba(63, 122, 93, 0.18); }
+      70% { background-color: var(--sage-bg); border-color: var(--sage); }
+      100% { background-color: var(--surface); border-color: var(--border); box-shadow: none; }
+    }
+
+    .compare-photo-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F2F5F3 100%);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .zoom-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 28, 30, 0.85);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .zoom-overlay.open {
+      display: flex;
+    }
+    .zoom-overlay img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="brand-logo" type="button" onclick="switchTab('closet')">
+        <span class="brand-mark">FN</span>
+        <span class="brand-text">
+          <span class="brand-ko">핏노트</span>
+          <span class="brand-en">FitNote</span>
+        </span>
+      </button>
+
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <button type="button" data-tab="closet" class="active" onclick="switchTab('closet')">내 옷장</button>
+        <button type="button" data-tab="compare" onclick="switchTab('compare')">사이즈 비교</button>
+        <button type="button" data-tab="settings" onclick="switchTab('settings')">체형·설정</button>
+      </nav>
+
+      <button type="button" class="unit-switch" id="unitToggleBtn" onclick="toggleUnit()" title="단위 전환 (cm / inch)">
+        <span id="unitCm" class="active">cm</span>
+        <span id="unitInch">inch</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== TAB 1: 내 옷장 ==================== -->
+    <section id="tab-closet" class="tab-pane active">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">내 옷장</h1>
+          <p class="page-subtitle">잘 맞는 옷의 실측 스펙을 저장해 두고, 쇼핑몰 사이즈와 바로 비교하세요.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="openScreenshotModal('closet')">📸 사진으로 옷 추가</button>
+          <button type="button" class="btn btn-primary" onclick="openGarmentModal()">+ 직접 입력</button>
+        </div>
+      </div>
+
+      <div id="sampleNoticeBanner" class="sample-banner" style="display: none;">
+        <div>
+          <strong>[예시] 데이터</strong>가 미리 담겨 있습니다 (165cm 여성 기준). 실제 내 옷을 등록하거나 한 번에 지울 수 있어요.
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="confirmClearSamples()">예시 데이터 지우기</button>
+      </div>
+
+      <div class="quick-cta-bar">
+        <div id="closetStatsText" style="font-size: 13.5px; color: var(--ink-secondary);"></div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="switchTab('compare')">
+          사이즈 비교하러 가기 →
+        </button>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="pills-row" id="closetCategoryPills"></div>
+        <div class="search-filter-row">
+          <input type="search" id="closetSearchInput" class="input" placeholder="브랜드명, 상품명, 메모 검색" oninput="renderCloset()" />
+          <select id="closetFitFilter" class="select" onchange="renderCloset()">
+            <option value="all">전체 핏</option>
+            <option value="인생핏">인생핏</option>
+            <option value="적당함">적당함</option>
+            <option value="오버핏 만족">오버핏 만족</option>
+            <option value="조금 큼">조금 큼</option>
+            <option value="조금 작음">조금 작음</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="closetListContainer" class="closet-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 사이즈 비교 ==================== -->
+    <section id="tab-compare" class="tab-pane">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">사이즈 비교</h1>
+          <p class="page-subtitle">기준 옷과 쇼핑몰 후보 사이즈(최대 3개)의 차이를 실시간으로 확인하세요.</p>
+        </div>
+      </div>
+
+      <!-- AI Photo CTA for Compare -->
+      <div class="compare-photo-cta">
+        <div>
+          <div style="font-size: 14.5px; font-weight: 700; color: var(--ink);">비교할 옷 사이즈표 사진 올리기</div>
+          <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px;">스크린샷 1장으로 후보 사이즈 최대 3개를 한꺼번에 채워 비교할 수 있어요.</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openScreenshotModal('compare')">📸 사진 올려서 자동 입력</button>
+      </div>
+
+      <!-- Step 1: Category & Baseline -->
+      <div class="card compare-step">
+        <div class="step-label"><span class="step-num">1</span> 카테고리 및 기준 옷 선택</div>
+        <div class="pills-row" id="compareCategoryPills" style="margin-bottom: 12px;"></div>
+
+        <div id="baselineSelectorWrap">
+          <select id="baselineSelect" class="select" onchange="onBaselineChange()"></select>
+          <div id="baselinePreviewBox" class="baseline-preview" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Step 2: Candidate Inputs -->
+      <div class="card compare-step">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <div class="step-label" style="margin-bottom: 0;"><span class="step-num">2</span> 쇼핑몰 후보 사이즈 입력</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm btn-soft" onclick="openPasteModal()">📋 스마트 복붙 파서</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="addCandidateBtn" onclick="addCandidateColumn()">+ 사이즈 추가</button>
+          </div>
+        </div>
+
+        <div class="candidate-meta-row">
+          <input type="text" id="candBrandInput" class="input" placeholder="후보 브랜드명 (선택)" oninput="saveCompareDraft()" />
+          <input type="text" id="candNameInput" class="input" placeholder="후보 상품명 (선택)" oninput="saveCompareDraft()" />
+        </div>
+
+        <div class="candidate-grid-wrap">
+          <table class="candidate-table" id="candidateInputTable"></table>
+        </div>
+        <div style="font-size: 12px; color: var(--ink-muted); margin-top: 8px;">
+          * 입력 단위: <strong id="compareUnitLabel">cm</strong> · 헤더의 사이즈명(S/M/L 등)을 직접 수정할 수 있습니다.
+        </div>
+      </div>
+
+      <!-- Step 3: Live Results -->
+      <div id="compareResultsSection"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 체형·설정 ==================== -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">체형·설정</h1>
+          <p class="page-subtitle">신체 스펙과 비교 허용 오차를 관리하고 데이터를 안전하게 백업하세요.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="margin: 0 0 6px; font-size: 16px;">나의 기본 신체 스펙</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--ink-secondary);">
+          옷 단면 × 2 ≥ 신체 둘레 + 여유분으로 계산하면 쇼핑 실패를 줄일 수 있어요. (현재 단위: <strong id="profileUnitLabel">cm</strong>)
+        </p>
+
+        <div class="form-grid" id="profileFormGrid"></div>
+        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveProfileFromUI()">체형 정보 저장</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="margin: 0 0 6px; font-size: 16px;">비교 허용 오차 설정</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--ink-secondary);">
+          기준 옷과 차이가 아래 값 이하이면 <strong>거의 일치(초록색)</strong>로 표시합니다.
+        </p>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <input type="range" id="toleranceRange" min="0.5" max="4.0" step="0.5" style="flex: 1; accent-color: var(--ink);" oninput="onToleranceChange(this.value)" />
+          <strong id="toleranceValueLabel" style="min-width: 58px; text-align: right; font-size: 15px;">1.5 cm</strong>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="margin: 0 0 6px; font-size: 16px;">AI 스크린샷 인식 설정 & 개인정보 안내</h2>
+        <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-secondary); line-height: 1.55;">
+          • 업로드한 사진은 <strong>기기에 저장되지 않으며</strong>, 숫자 추출 직후 바로 메모리에서 폐기됩니다.<br />
+          • 미리보기(Canvas)에서는 키 없이 바로 동작하며, 이 HTML 파일을 내려받아 외부(GitHub Pages 등)에서 쓸 때만 개인 Gemini API 키를 입력하세요.
+        </p>
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="geminiApiKeyInput">개인 Gemini API 키 (선택 사항 · 외부 배포용)</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="password" id="geminiApiKeyInput" class="input" placeholder="AIza... (비워두면 내장 연동 사용)" autocomplete="off" />
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleApiKeyVisBtn" onclick="toggleApiKeyVisibility()" style="flex-shrink: 0;">보기</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveApiKeySetting()">API 키 저장</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="clearApiKeySetting()">키 삭제</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin: 0 0 6px; font-size: 16px;">데이터 백업 및 관리</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--ink-secondary);">
+          모든 데이터는 현재 브라우저(localStorage)에 자동 저장됩니다. 기기 변경 시 JSON 백업 파일을 이용하세요.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackupJSON()">JSON 백업 파일 다운로드</button>
+          <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+            JSON 백업 파일 불러오기
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="handleImportJSON(event)" />
+          </label>
+          <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmResetAll()">전체 데이터 초기화</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+    <button type="button" data-tab="closet" class="active" onclick="switchTab('closet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+      <span>내 옷장</span>
+    </button>
+    <button type="button" data-tab="compare" onclick="switchTab('compare')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      <span>사이즈 비교</span>
+    </button>
+    <button type="button" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+      <span>체형·설정</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: Add / Edit Garment ==================== -->
+  <div class="modal-overlay" id="garmentModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="garmentModalTitle">새 옷 등록</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('garmentModal')" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editGarmentId" />
+
+        <div class="field-group">
+          <label class="field-label">카테고리</label>
+          <div class="pills-row" id="modalCategoryPills"></div>
+        </div>
+
+        <div class="form-grid form-grid-single-mobile">
+          <div class="field-group">
+            <label class="field-label" for="gName">상품명 *</label>
+            <input type="text" id="gName" class="input" placeholder="예: 옥스포드 릴렉스 셔츠" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="gBrand">브랜드명</label>
+            <input type="text" id="gBrand" class="input" placeholder="예: 무신사 스탠다드" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="gSize">표기 사이즈</label>
+            <input type="text" id="gSize" class="input" placeholder="예: M, 26, EU 36" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="gFit">핏 만족도</label>
+            <select id="gFit" class="select">
+              <option value="인생핏">인생핏</option>
+              <option value="적당함">적당함</option>
+              <option value="오버핏 만족">오버핏 만족</option>
+              <option value="조금 큼">조금 큼</option>
+              <option value="조금 작음">조금 작음</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <span style="font-size: 13.5px; font-weight: 700;">실측 치수 (<span id="modalUnitLabel">cm</span>)</span>
+            <button type="button" class="btn btn-sm btn-soft" onclick="openScreenshotModal('garmentModal')">📸 스크린샷으로 자동 채우기</button>
+          </div>
+          <div style="font-size: 11.5px; color: var(--ink-muted); margin-bottom: 8px;">둘레값 입력 후 <strong>÷2</strong> 클릭 시 단면으로 변환됩니다.</div>
+          <div class="form-grid" id="modalMeasurementFields"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="gStretch">소재 신축성</label>
+            <select id="gStretch" class="select">
+              <option value="없음">없음</option>
+              <option value="약간">약간</option>
+              <option value="좋음">좋음</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="gSource">측정 출처</label>
+            <select id="gSource" class="select">
+              <option value="실측">실측</option>
+              <option value="상세페이지">상세페이지</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="gMemo">메모</label>
+          <textarea id="gMemo" class="textarea" placeholder="예: 이너 얇게 입으면 딱 좋음 / 세탁 후 약간 수축"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('garmentModal')">취소</button>
+        <button type="button" class="btn btn-primary" onclick="saveGarmentFromModal()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: Smart Paste Parser ==================== -->
+  <div class="modal-overlay" id="pasteModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">스마트 복붙 파서</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('pasteModal')" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 13px; color: var(--ink-secondary);">
+          쇼핑몰 상세페이지의 사이즈표를 그대로 복사해서 붙여넣으면 항목을 자동으로 찾아 입력합니다.
+        </p>
+
+        <div class="field-group">
+          <label class="field-label" for="pasteTargetCandidate">적용할 후보 사이즈</label>
+          <select id="pasteTargetCandidate" class="select"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pasteRawText">사이즈표 텍스트</label>
+          <textarea id="pasteRawText" class="textarea" style="min-height: 120px;" placeholder="예) 총장 65 / 어깨너비 44 / 가슴단면 53 / 소매길이 59&#10;또는 줄바꿈/탭으로 구분된 표 텍스트"></textarea>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="pasteIsInch" /> 인치(in)로 붙여넣기
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="pasteIsCirc" /> 둘레값(×2) ÷2 단면 변환
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('pasteModal')">취소</button>
+        <button type="button" class="btn btn-primary" onclick="applySmartPaste()">추출하여 입력</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: Custom Confirm ==================== -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 390px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">확인</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('confirmModal')" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin: 0; font-size: 14px; color: var(--ink-secondary); line-height: 1.55;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('confirmModal')">취소</button>
+        <button type="button" class="btn btn-primary" id="confirmOkBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AI Screenshot Auto-Input ==================== -->
+  <div class="modal-overlay" id="screenshotModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📸 사이즈표 사진 자동 입력</h3>
+        <button type="button" class="btn-icon" onclick="closeScreenshotModal()" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 3-Step Indicator -->
+        <div class="step-indicator" id="aiStepIndicator">
+          <div class="si-item active" data-step="1"><span class="si-num">1</span>사진 올리기</div>
+          <div class="si-item" data-step="2"><span class="si-num">2</span>숫자 확인</div>
+          <div class="si-item" data-step="3"><span class="si-num">3</span>자동 채움</div>
+        </div>
+
+        <!-- Step 1: Upload -->
+        <div id="aiStep1Pane">
+          <div class="dropzone" id="aiDropzone" onclick="document.getElementById('aiFileInput').click()">
+            <div class="dropzone-icon">🖼️</div>
+            <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">쇼핑몰 사이즈표 스크린샷 올리기</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 12px;">
+              사진첩 선택 · 카메라 촬영 · PC 드래그 앤 드롭 · <strong>Ctrl+V / Cmd+V 붙여넣기</strong>
+            </div>
+            <span class="btn btn-sm btn-primary" style="pointer-events: none;">사진 선택하기</span>
+            <input type="file" id="aiFileInput" accept="image/*" style="display: none;" onchange="handleScreenshotFileSelect(event)" />
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+            <span style="font-size: 12px; color: var(--ink-muted);">사진은 기기에 저장되지 않고 숫자만 추출합니다.</span>
+            <button type="button" class="btn btn-sm btn-soft" onclick="runSampleScreenshotDemo()">샘플 사이즈표로 체험해보기</button>
+          </div>
+        </div>
+
+        <!-- Step 2a: Loading -->
+        <div id="aiLoadingPane" class="ai-loading-box" style="display: none;">
+          <div class="ai-spinner"></div>
+          <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">사진 속 사이즈표를 읽고 있어요...</div>
+          <div style="font-size: 13px; color: var(--ink-secondary);">보통 3~5초 걸려요. 잠시만 기다려 주세요.</div>
+        </div>
+
+        <!-- Step 2b: Error Fallback -->
+        <div id="aiErrorPane" style="display: none;">
+          <div class="ai-error-box" id="aiErrorMessage"></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetScreenshotStep1()">다른 사진 올리기</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="fallbackToSmartPaste()">글자 복붙 파서로 전환</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('settings'); closeScreenshotModal();">API 키 설정하기</button>
+          </div>
+        </div>
+
+        <!-- Step 2c: Review & Confirm -->
+        <div id="aiReviewPane" style="display: none; flex-direction: column; gap: 12px;">
+          <div id="aiSampleDemoBadge" class="badge badge-amber" style="display: none; align-self: flex-start;">가상 샘플 데이터로 체험 중입니다</div>
+
+          <div class="ai-preview-top">
+            <img id="aiPreviewThumb" class="ai-thumb" alt="업로드된 사이즈표 썸네일" onclick="openImageZoom()" />
+            <div style="flex: 1; min-width: 0; font-size: 13px;">
+              <div style="font-weight: 700; margin-bottom: 2px;" id="aiMetaSummary">감지된 정보</div>
+              <div style="color: var(--ink-secondary); font-size: 12px;">소수점(.5) 등 잘못 읽힌 숫자가 있으면 아래 칸에서 바로 수정하세요. (썸네일 클릭 시 확대)</div>
+            </div>
+          </div>
+
+          <div id="aiCircBanner" class="circ-banner" style="display: none;">
+            <span><strong>둘레</strong> 표기 항목이 감지되었습니다. 단면(÷2)으로 바꿀까요?</span>
+            <button type="button" class="btn btn-sm btn-primary" id="aiCircToggleBtn" onclick="toggleAiCircumferenceHalf()">단면(÷2) 자동변환</button>
+          </div>
+
+          <!-- Size picker for Closet / Garment modal -->
+          <div id="aiClosetSizePicker" style="display: none;">
+            <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">내가 산 사이즈를 선택하세요</div>
+            <div class="size-chip-grid" id="aiSizeChipGrid"></div>
+          </div>
+
+          <!-- Editable table for all extracted rows -->
+          <div class="candidate-grid-wrap">
+            <table class="ai-edit-table" id="aiExtractedTable"></table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" id="aiModalFooter">
+        <button type="button" class="btn btn-secondary" onclick="closeScreenshotModal()">취소</button>
+        <button type="button" class="btn btn-soft" id="aiBackToStep1Btn" style="display: none;" onclick="resetScreenshotStep1()">다시 올리기</button>
+        <button type="button" class="btn btn-primary" id="aiApplyBtn" style="display: none;" onclick="applyExtractedToTarget()">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Overlay -->
+  <div class="zoom-overlay" id="imageZoomOverlay" onclick="this.classList.remove('open')">
+    <img id="zoomedImg" alt="사이즈표 크게 보기" />
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ============================================================
+       FitNote Data Constants & Category Definitions (internal unit: cm)
+    ============================================================ */
+    const STORAGE_KEY = 'fitnote_state_v1';
+    const API_KEY_STORAGE_KEY = 'fitnote_gemini_api_key';
+
+    const CATEGORIES = ['상의', '아우터', '하의', '스커트', '원피스'];
+
+    const CATEGORY_FIELDS = {
+      '상의': [
+        { key: 'length', label: '총장', required: true },
+        { key: 'shoulder', label: '어깨너비', required: true },
+        { key: 'chest', label: '가슴단면', required: true, halfHelper: true },
+        { key: 'sleeve', label: '소매길이', required: true },
+        { key: 'armhole', label: '암홀단면', required: false },
+        { key: 'hem', label: '밑단단면', required: false, halfHelper: true }
+      ],
+      '아우터': [
+        { key: 'length', label: '총장', required: true },
+        { key: 'shoulder', label: '어깨너비', required: true },
+        { key: 'chest', label: '가슴단면', required: true, halfHelper: true },
+        { key: 'sleeve', label: '소매길이', required: true },
+        { key: 'hem', label: '밑단단면', required: false, halfHelper: true }
+      ],
+      '하의': [
+        { key: 'length', label: '총장', required: true },
+        { key: 'waist', label: '허리단면', required: true, halfHelper: true },
+        { key: 'hip', label: '엉덩이단면', required: true, halfHelper: true },
+        { key: 'thigh', label: '허벅지단면', required: true, halfHelper: true },
+        { key: 'rise', label: '밑위', required: true },
+        { key: 'hem', label: '밑단단면', required: true, halfHelper: true }
+      ],
+      '스커트': [
+        { key: 'length', label: '총장', required: true },
+        { key: 'waist', label: '허리단면', required: true, halfHelper: true },
+        { key: 'hip', label: '엉덩이단면', required: true, halfHelper: true },
+        { key: 'hem', label: '밑단단면', required: true, halfHelper: true }
+      ],
+      '원피스': [
+        { key: 'length', label: '총장', required: true },
+        { key: 'shoulder', label: '어깨너비', required: true },
+        { key: 'chest', label: '가슴단면', required: true, halfHelper: true },
+        { key: 'waist', label: '허리단면', required: true, halfHelper: true },
+        { key: 'hip', label: '엉덩이단면', required: true, halfHelper: true },
+        { key: 'sleeve', label: '소매길이', required: true }
+      ]
+    };
+
+    const PROFILE_FIELDS = [
+      { key: 'height', label: '키' },
+      { key: 'shoulder', label: '어깨너비' },
+      { key: 'chest', label: '가슴둘레' },
+      { key: 'waist', label: '허리둘레' },
+      { key: 'hip', label: '엉덩이둘레' },
+      { key: 'arm', label: '팔길이' },
+      { key: 'inseam', label: '다리 안쪽(인심)' },
+      { key: 'shoe', label: '발사이즈(mm)', rawMm: true }
+    ];
+
+    const FIT_BADGE_MAP = {
+      '인생핏': 'badge-sage',
+      '적당함': 'badge-slate',
+      '오버핏 만족': 'badge-slate',
+      '조금 큼': 'badge-amber',
+      '조금 작음': 'badge-rose'
+    };
+
+    const SEED_GARMENTS = [
+      {
+        id: 'sample-top-1',
+        isSample: true,
+        category: '상의',
+        name: '[예시] 코튼 릴렉스 셔츠',
+        brand: '에디토리얼 스튜디오',
+        size: 'M',
+        fit: '인생핏',
+        starred: true,
+        stretch: '없음',
+        source: '실측',
+        memo: '이너 얇게 입으면 여유감 딱 좋고 소매 기장도 이상적',
+        measurements: { length: 67, shoulder: 45, chest: 52, sleeve: 58 }
+      },
+      {
+        id: 'sample-outer-1',
+        isSample: true,
+        category: '아우터',
+        name: '[예시] 싱글 울 자켓',
+        brand: '모노크롬 서울',
+        size: 'S',
+        fit: '적당함',
+        starred: true,
+        stretch: '없음',
+        source: '실측',
+        memo: '간절기 니트 위에 걸치기 적당한 세미 루즈핏',
+        measurements: { length: 72, shoulder: 42, chest: 49.5, sleeve: 60 }
+      },
+      {
+        id: 'sample-pants-1',
+        isSample: true,
+        category: '하의',
+        name: '[예시] 하이웨이스트 와이드 슬랙스',
+        brand: '오브제 라인',
+        size: 'M',
+        fit: '인생핏',
+        starred: true,
+        stretch: '약간',
+        source: '실측',
+        memo: '단화 신었을 때 발등 살짝 덮는 예쁜 기장감',
+        measurements: { length: 102, waist: 34.5, hip: 48, thigh: 31, rise: 31, hem: 24.5 }
+      },
+      {
+        id: 'sample-skirt-1',
+        isSample: true,
+        category: '스커트',
+        name: '[예시] 롱 A라인 스커트',
+        brand: '아틀리에 24',
+        size: 'S',
+        fit: '인생핏',
+        starred: true,
+        stretch: '없음',
+        source: '상세페이지',
+        memo: '허리 들뜨지 않고 A라인으로 깔끔하게 떨어짐',
+        measurements: { length: 84, waist: 33, hip: 47, hem: 68 }
+      }
+    ];
+
+    /* ============================================================
+       State Management & Persistence
+    ============================================================ */
+    let state = loadState();
+    let closetCategoryFilter = '전체';
+    let modalSelectedCategory = '상의';
+    let confirmCallback = null;
+
+    function getDefaultState() {
+      return {
+        unit: 'cm',
+        toleranceCm: 1.5,
+        profile: { height: 165, shoulder: '', chest: '', waist: '', hip: '', arm: '', inseam: '', shoe: '' },
+        garments: JSON.parse(JSON.stringify(SEED_GARMENTS)),
+        compareDraft: {
+          category: '상의',
+          baselineId: 'sample-top-1',
+          brand: '',
+          name: '',
+          selectedCandidateIndex: 0,
+          candidates: [
+            { label: 'S', measurements: { length: 65, shoulder: 44, chest: 50, sleeve: 57 } },
+            { label: 'M', measurements: { length: 67.5, shoulder: 46, chest: 54, sleeve: 59 } }
+          ]
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          profile: { ...getDefaultState().profile, ...(parsed.profile || {}) },
+          compareDraft: { ...getDefaultState().compareDraft, ...(parsed.compareDraft || {}) }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('저장 공간이 부족해 데이터를 저장하지 못했습니다.');
+      }
+    }
+
+    /* ============================================================
+       Numeric & Unit Conversion Helpers
+    ============================================================ */
+    function parseCleanNumber(val) {
+      if (val === null || val === undefined || val === '') return NaN;
+      const cleaned = String(val)
+        .replace(/,/g, '')
+        .replace(/(cm|inch|in|["”″])/gi, '')
+        .trim();
+      if (!cleaned) return NaN;
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function round1(num) {
+      return Math.round(num * 10) / 10;
+    }
+
+    function cmToDisplay(cmVal) {
+      const n = Number(cmVal);
+      if (!Number.isFinite(n)) return '';
+      return state.unit === 'inch' ? round1(n / 2.54) : round1(n);
+    }
+
+    function displayToCm(dispVal) {
+      const n = parseCleanNumber(dispVal);
+      if (!Number.isFinite(n)) return undefined;
+      return state.unit === 'inch' ? round1(n * 2.54) : round1(n);
+    }
+
+    function fmtNum(val) {
+      if (val === undefined || val === null || val === '' || !Number.isFinite(Number(val))) return '-';
+      const n = round1(Number(val));
+      return Number.isInteger(n) ? `${n}` : n.toFixed(1);
+    }
+
+    function fmtDelta(cmDiff) {
+      const disp = state.unit === 'inch' ? round1(cmDiff / 2.54) : round1(cmDiff);
+      if (Math.abs(disp) < 0.05) return '±0.0';
+      const sign = disp > 0 ? '+' : '';
+      return `${sign}${disp.toFixed(1)}`;
+    }
+
+    function toggleUnit() {
+      state.unit = state.unit === 'cm' ? 'inch' : 'cm';
+      persistState();
+      syncUnitUI();
+      renderCloset();
+      renderCompareAll();
+      renderSettingsUI();
+      showToast(`단위가 ${state.unit}로 변경되었습니다.`);
+    }
+
+    function syncUnitUI() {
+      document.getElementById('unitCm').classList.toggle('active', state.unit === 'cm');
+      document.getElementById('unitInch').classList.toggle('active', state.unit === 'inch');
+      const labels = ['compareUnitLabel', 'profileUnitLabel', 'modalUnitLabel'];
+      labels.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = state.unit;
+      });
+    }
+
+    /* ============================================================
+       Navigation, Modals & Toast
+    ============================================================ */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'closet') renderCloset();
+      if (tabName === 'compare') renderCompareAll();
+      if (tabName === 'settings') renderSettingsUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        closeModal('confirmModal');
+        if (typeof confirmCallback === 'function') confirmCallback();
+      };
+      openModal('confirmModal');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function toggleAccordion(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    /* ============================================================
+       TAB 1: MY CLOSET
+    ============================================================ */
+    function renderCloset() {
+      const hasSamples = state.garments.some(g => g.isSample);
+      document.getElementById('sampleNoticeBanner').style.display = hasSamples ? 'flex' : 'none';
+
+      // Category pills
+      const pillWrap = document.getElementById('closetCategoryPills');
+      const cats = ['전체', ...CATEGORIES];
+      pillWrap.innerHTML = cats.map(c =>
+        `<button type="button" class="pill ${closetCategoryFilter === c ? 'active' : ''}" onclick="setClosetCategory('${c}')">${c}</button>`
+      ).join('');
+
+      // Filtering
+      const query = (document.getElementById('closetSearchInput').value || '').trim().toLowerCase();
+      const fitFilter = document.getElementById('closetFitFilter').value;
+
+      const filtered = state.garments.filter(g => {
+        if (closetCategoryFilter !== '전체' && g.category !== closetCategoryFilter) return false;
+        if (fitFilter !== 'all' && g.fit !== fitFilter) return false;
+        if (query) {
+          const hay = `${g.name} ${g.brand || ''} ${g.memo || ''} ${g.size || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const statsEl = document.getElementById('closetStatsText');
+      const favoriteCount = state.garments.filter(g => g.fit === '인생핏').length;
+      statsEl.innerHTML = `등록된 옷 <strong>${state.garments.length}벌</strong> · 인생핏 <strong>${favoriteCount}벌</strong>`;
+
+      const container = document.getElementById('closetListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div style="font-size: 28px;">🧥</div>
+            <h3>등록된 옷이 없습니다</h3>
+            <p>${closetCategoryFilter === '전체' ? '자주 입는 잘 맞는 옷의 실측을 등록해 보세요.' : `'${closetCategoryFilter}' 카테고리에 해당하는 옷이 없습니다.`}</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openGarmentModal(null, '${closetCategoryFilter === '전체' ? '상의' : closetCategoryFilter}')">+ ${closetCategoryFilter === '전체' ? '새 옷' : closetCategoryFilter} 등록하기</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(g => {
+        const fields = CATEGORY_FIELDS[g.category] || [];
+        const chips = fields
+          .filter(f => g.measurements && Number.isFinite(Number(g.measurements[f.key])))
+          .slice(0, 6)
+          .map(f => `<span class="m-chip"><span>${f.label.replace('단면','')}</span><strong>${fmtNum(cmToDisplay(g.measurements[f.key]))}</strong></span>`)
+          .join('');
+
+        return `
+          <article class="garment-card">
+            <div class="garment-top">
+              <div>
+                <div class="garment-badges">
+                  <span class="badge badge-neutral">${g.category}</span>
+                  ${g.size ? `<span class="badge badge-dark">${escapeHtml(g.size)}</span>` : ''}
+                  <span class="badge ${FIT_BADGE_MAP[g.fit] || 'badge-neutral'}">${g.fit}</span>
+                </div>
+                <h3 class="garment-title">${escapeHtml(g.name)}</h3>
+                <div class="garment-brand">${escapeHtml(g.brand || '브랜드 미입력')}</div>
+              </div>
+              <button type="button" class="btn-icon ${g.starred ? 'starred' : ''}" onclick="toggleStar('${g.id}')" title="기준 옷 고정">
+                ${g.starred ? '★' : '☆'}
+              </button>
+            </div>
+
+            <div class="measure-chips">${chips || '<span style="font-size:12.5px;color:var(--ink-muted);">입력된 치수 없음</span>'}</div>
+
+            ${g.memo ? `<p class="garment-memo">${escapeHtml(g.memo)}</p>` : ''}
+
+            <div class="garment-meta">
+              <span>신축성: <strong>${g.stretch || '없음'}</strong></span>
+              <span>출처: <strong>${g.source || '실측'}</strong></span>
+              <span>단위: <strong>${state.unit}</strong></span>
+            </div>
+
+            <div class="garment-actions">
+              <button type="button" class="btn btn-sm btn-primary" onclick="jumpToCompareWith('${g.id}')">비교하기</button>
+              <div class="garment-actions-right">
+                <button type="button" class="btn btn-sm btn-soft" onclick="openGarmentModal('${g.id}')">수정</button>
+                <button type="button" class="btn btn-sm btn-soft" onclick="duplicateGarment('${g.id}')">복제</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" onclick="confirmDeleteGarment('${g.id}')">삭제</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setClosetCategory(cat) {
+      closetCategoryFilter = cat;
+      renderCloset();
+    }
+
+    function toggleStar(id) {
+      const item = state.garments.find(g => g.id === id);
+      if (!item) return;
+      item.starred = !item.starred;
+      persistState();
+      renderCloset();
+      showToast(item.starred ? '기준 옷으로 고정했습니다.' : '기준 옷 고정을 해제했습니다.');
+    }
+
+    function confirmClearSamples() {
+      openConfirmModal(
+        '예시 데이터 지우기',
+        '미리 들어있는 [예시] 옷 4벌을 모두 삭제할까요? 직접 등록한 옷은 유지됩니다.',
+        () => {
+          state.garments = state.garments.filter(g => !g.isSample);
+          persistState();
+          renderCloset();
+          renderCompareAll();
+          showToast('예시 데이터를 정리했습니다.');
+        }
+      );
+    }
+
+    function confirmDeleteGarment(id) {
+      const item = state.garments.find(g => g.id === id);
+      if (!item) return;
+      openConfirmModal(
+        '옷 삭제',
+        `'${item.name}' 항목을 내 옷장에서 삭제할까요?`,
+        () => {
+          state.garments = state.garments.filter(g => g.id !== id);
+          persistState();
+          renderCloset();
+          showToast('삭제되었습니다.');
+        }
+      );
+    }
+
+    function duplicateGarment(id) {
+      const orig = state.garments.find(g => g.id === id);
+      if (!orig) return;
+      const copy = {
+        ...JSON.parse(JSON.stringify(orig)),
+        id: 'g-' + Date.now(),
+        isSample: false,
+        name: `${orig.name} (사본)`,
+        starred: false
+      };
+      state.garments.unshift(copy);
+      persistState();
+      renderCloset();
+      showToast('복제되었습니다.');
+    }
+
+    function jumpToCompareWith(id) {
+      const item = state.garments.find(g => g.id === id);
+      if (!item) return;
+      state.compareDraft.category = item.category;
+      state.compareDraft.baselineId = item.id;
+      persistState();
+      switchTab('compare');
+      showToast(`'${item.name}'을(를) 기준 옷으로 선택했습니다.`);
+    }
+
+    /* ============================================================
+       Add / Edit Garment Modal
+    ============================================================ */
+    function openGarmentModal(id = null, defaultCategory = '상의', prefill = null) {
+      document.getElementById('editGarmentId').value = id || '';
+      const isEdit = Boolean(id);
+      document.getElementById('garmentModalTitle').textContent = isEdit ? '옷 정보 수정' : '새 옷 등록';
+
+      let data = null;
+      if (isEdit) {
+        data = state.garments.find(g => g.id === id);
+      } else if (prefill) {
+        data = prefill;
+      }
+
+      modalSelectedCategory = data?.category || defaultCategory;
+      document.getElementById('gName').value = data?.name || '';
+      document.getElementById('gBrand').value = data?.brand || '';
+      document.getElementById('gSize').value = data?.size || '';
+      document.getElementById('gFit').value = data?.fit || '인생핏';
+      document.getElementById('gStretch').value = data?.stretch || '없음';
+      document.getElementById('gSource').value = data?.source || '실측';
+      document.getElementById('gMemo').value = data?.memo || '';
+
+      renderModalCategoryPills();
+      renderModalMeasurementFields(data?.measurements || {});
+      openModal('garmentModal');
+    }
+
+    function renderModalCategoryPills() {
+      const wrap = document.getElementById('modalCategoryPills');
+      wrap.innerHTML = CATEGORIES.map(c =>
+        `<button type="button" class="pill ${modalSelectedCategory === c ? 'active' : ''}" onclick="setModalCategory('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setModalCategory(cat) {
+      modalSelectedCategory = cat;
+      renderModalCategoryPills();
+      renderModalMeasurementFields({});
+    }
+
+    function renderModalMeasurementFields(valuesCm) {
+      const fields = CATEGORY_FIELDS[modalSelectedCategory] || [];
+      const wrap = document.getElementById('modalMeasurementFields');
+      wrap.innerHTML = fields.map(f => {
+        const disp = valuesCm && valuesCm[f.key] !== undefined ? cmToDisplay(valuesCm[f.key]) : '';
+        return `
+          <div class="field-group">
+            <label class="field-label" for="mf_${f.key}">
+              <span>${f.label}${f.required ? '' : ' (선택)'}</span>
+              ${f.halfHelper ? `<button type="button" class="half-helper-btn" onclick="divideFieldByTwo('mf_${f.key}')" title="입력한 둘레값을 2로 나눠 단면으로 변환">÷2</button>` : ''}
+            </label>
+            <input type="text" inputmode="decimal" id="mf_${f.key}" class="input" placeholder="${state.unit}" value="${disp}" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function divideFieldByTwo(inputId) {
+      const el = document.getElementById(inputId);
+      const val = parseCleanNumber(el.value);
+      if (!Number.isFinite(val)) {
+        showToast('먼저 둘레 숫자를 입력해 주세요.');
+        return;
+      }
+      el.value = round1(val / 2);
+      showToast('둘레값을 단면(÷2)으로 변환했습니다.');
+    }
+
+    function saveGarmentFromModal() {
+      const name = document.getElementById('gName').value.trim();
+      if (!name) {
+        showToast('상품명을 입력해 주세요.');
+        document.getElementById('gName').focus();
+        return;
+      }
+
+      const fields = CATEGORY_FIELDS[modalSelectedCategory] || [];
+      const measurements = {};
+      fields.forEach(f => {
+        const el = document.getElementById(`mf_${f.key}`);
+        if (el) {
+          const cmVal = displayToCm(el.value);
+          if (cmVal !== undefined) measurements[f.key] = cmVal;
+        }
+      });
+
+      const id = document.getElementById('editGarmentId').value;
+      const payload = {
+        id: id || ('g-' + Date.now()),
+        isSample: false,
+        category: modalSelectedCategory,
+        name,
+        brand: document.getElementById('gBrand').value.trim(),
+        size: document.getElementById('gSize').value.trim(),
+        fit: document.getElementById('gFit').value,
+        stretch: document.getElementById('gStretch').value,
+        source: document.getElementById('gSource').value,
+        memo: document.getElementById('gMemo').value.trim(),
+        starred: id ? Boolean(state.garments.find(g => g.id === id)?.starred) : false,
+        measurements
+      };
+
+      if (id) {
+        const idx = state.garments.findIndex(g => g.id === id);
+        if (idx >= 0) state.garments[idx] = payload;
+        showToast('옷 정보를 수정했습니다.');
+      } else {
+        state.garments.unshift(payload);
+        showToast('새 옷을 옷장에 등록했습니다.');
+      }
+
+      persistState();
+      closeModal('garmentModal');
+      renderCloset();
+      renderCompareAll();
+    }
+
+    /* ============================================================
+       TAB 2: COMPARE ENGINE & UI
+    ============================================================ */
+    function renderCompareAll() {
+      const draft = state.compareDraft;
+      if (!CATEGORIES.includes(draft.category)) draft.category = '상의';
+
+      // Category pills
+      document.getElementById('compareCategoryPills').innerHTML = CATEGORIES.map(c =>
+        `<button type="button" class="pill ${draft.category === c ? 'active' : ''}" onclick="setCompareCategory('${c}')">${c}</button>`
+      ).join('');
+
+      document.getElementById('candBrandInput').value = draft.brand || '';
+      document.getElementById('candNameInput').value = draft.name || '';
+
+      renderBaselineSelector();
+      renderCandidateInputTable();
+      renderCompareResults();
+    }
+
+    function setCompareCategory(cat) {
+      state.compareDraft.category = cat;
+      const catItems = state.garments.filter(g => g.category === cat);
+      const preferred = catItems.find(g => g.starred) || catItems.find(g => g.fit === '인생핏') || catItems[0];
+      state.compareDraft.baselineId = preferred ? preferred.id : '';
+      persistState();
+      renderCompareAll();
+    }
+
+    function getBaselineObject() {
+      const draft = state.compareDraft;
+      const catItems = state.garments.filter(g => g.category === draft.category);
+      if (catItems.length === 0) return null;
+
+      const bestFits = catItems.filter(g => g.fit === '인생핏');
+      if (draft.baselineId === '__AVG__' && bestFits.length >= 2) {
+        const avgM = {};
+        (CATEGORY_FIELDS[draft.category] || []).forEach(f => {
+          const vals = bestFits.map(g => g.measurements?.[f.key]).filter(v => Number.isFinite(Number(v))).map(Number);
+          if (vals.length > 0) avgM[f.key] = round1(vals.reduce((a, b) => a + b, 0) / vals.length);
+        });
+        return {
+          id: '__AVG__',
+          name: `인생핏 평균값 (${bestFits.length}벌)`,
+          brand: '자동 계산',
+          size: '평균',
+          memo: `${draft.category} 카테고리 인생핏 옷들의 항목별 평균 실측입니다.`,
+          measurements: avgM
+        };
+      }
+
+      return catItems.find(g => g.id === draft.baselineId) || catItems.find(g => g.starred) || catItems[0];
+    }
+
+    function renderBaselineSelector() {
+      const draft = state.compareDraft;
+      const catItems = state.garments.filter(g => g.category === draft.category);
+      const select = document.getElementById('baselineSelect');
+      const preview = document.getElementById('baselinePreviewBox');
+
+      if (catItems.length === 0) {
+        select.innerHTML = `<option value="">저장된 ${draft.category} 없음</option>`;
+        select.disabled = true;
+        preview.style.display = 'block';
+        preview.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span><strong>${draft.category}</strong> 카테고리에 기준 옷이 없습니다. 먼저 1벌 등록해 보세요!</span>
+            <button type="button" class="btn btn-sm btn-primary" onclick="openGarmentModal(null, '${draft.category}')">+ ${draft.category} 등록</button>
+          </div>
+        `;
+        return;
+      }
+
+      select.disabled = false;
+      const bestFits = catItems.filter(g => g.fit === '인생핏');
+      const opts = [];
+      if (bestFits.length >= 2) {
+        opts.push(`<option value="__AVG__" ${draft.baselineId === '__AVG__' ? 'selected' : ''}>✨ 인생핏 평균값 (${bestFits.length}벌)</option>`);
+      }
+      catItems.forEach(g => {
+        const star = g.starred ? '★ ' : '';
+        opts.push(`<option value="${g.id}" ${draft.baselineId === g.id ? 'selected' : ''}>${star}${escapeHtml(g.name)} (${escapeHtml(g.size || '-')} · ${g.fit})</option>`);
+      });
+      select.innerHTML = opts.join('');
+
+      const base = getBaselineObject();
+      if (base) {
+        state.compareDraft.baselineId = base.id;
+        preview.style.display = 'block';
+        const chips = (CATEGORY_FIELDS[draft.category] || [])
+          .filter(f => Number.isFinite(Number(base.measurements?.[f.key])))
+          .map(f => `<span class="m-chip"><span>${f.label.replace('단면','')}</span><strong>${fmtNum(cmToDisplay(base.measurements[f.key]))}</strong></span>`)
+          .join('');
+        preview.innerHTML = `
+          <div class="measure-chips">${chips}</div>
+          ${base.memo ? `<div style="margin-top:8px;color:var(--ink-secondary);font-size:12.5px;">메모: ${escapeHtml(base.memo)}</div>` : ''}
+        `;
+      }
+    }
+
+    function onBaselineChange() {
+      state.compareDraft.baselineId = document.getElementById('baselineSelect').value;
+      persistState();
+      renderBaselineSelector();
+      renderCompareResults();
+    }
+
+    function saveCompareDraft() {
+      state.compareDraft.brand = document.getElementById('candBrandInput').value;
+      state.compareDraft.name = document.getElementById('candNameInput').value;
+      persistState();
+    }
+
+    function renderCandidateInputTable() {
+      const draft = state.compareDraft;
+      const fields = CATEGORY_FIELDS[draft.category] || [];
+      const table = document.getElementById('candidateInputTable');
+      document.getElementById('addCandidateBtn').disabled = draft.candidates.length >= 3;
+
+      const headerCols = draft.candidates.map((c, idx) => `
+        <th>
+          <div class="cand-header-box">
+            <input type="text" class="cand-name-input" value="${escapeHtml(c.label)}" onchange="renameCandidate(${idx}, this.value)" />
+            ${draft.candidates.length > 1 ? `<button type="button" class="btn-icon" style="width:26px;height:26px;font-size:11px;" onclick="removeCandidate(${idx})" title="삭제">✕</button>` : ''}
+          </div>
+        </th>
+      `).join('');
+
+      const rows = fields.map(f => {
+        const inputs = draft.candidates.map((c, idx) => {
+          const val = c.measurements?.[f.key] !== undefined ? cmToDisplay(c.measurements[f.key]) : '';
+          return `<td><input type="text" inputmode="decimal" class="cand-val-input" placeholder="-" value="${val}" oninput="updateCandidateValue(${idx}, '${f.key}', this.value)" /></td>`;
+        }).join('');
+        return `<tr><td>${f.label}</td>${inputs}</tr>`;
+      }).join('');
+
+      table.innerHTML = `<thead><tr><th>항목 (${state.unit})</th>${headerCols}</tr></thead><tbody>${rows}</tbody>`;
+    }
+
+    function addCandidateColumn() {
+      if (state.compareDraft.candidates.length >= 3) return;
+      const nextLabels = ['S', 'M', 'L', 'XL'];
+      const used = state.compareDraft.candidates.map(c => c.label);
+      const label = nextLabels.find(l => !used.includes(l)) || `사이즈 ${state.compareDraft.candidates.length + 1}`;
+      state.compareDraft.candidates.push({ label, measurements: {} });
+      persistState();
+      renderCandidateInputTable();
+      renderCompareResults();
+    }
+
+    function removeCandidate(idx) {
+      if (state.compareDraft.candidates.length <= 1) return;
+      state.compareDraft.candidates.splice(idx, 1);
+      if (state.compareDraft.selectedCandidateIndex >= state.compareDraft.candidates.length) {
+        state.compareDraft.selectedCandidateIndex = 0;
+      }
+      persistState();
+      renderCandidateInputTable();
+      renderCompareResults();
+    }
+
+    function renameCandidate(idx, newName) {
+      state.compareDraft.candidates[idx].label = newName.trim() || `후보${idx + 1}`;
+      persistState();
+      renderCompareResults();
+    }
+
+    function updateCandidateValue(idx, key, raw) {
+      if (!state.compareDraft.candidates[idx].measurements) {
+        state.compareDraft.candidates[idx].measurements = {};
+      }
+      const cmVal = displayToCm(raw);
+      if (cmVal === undefined) {
+        delete state.compareDraft.candidates[idx].measurements[key];
+      } else {
+        state.compareDraft.candidates[idx].measurements[key] = cmVal;
+      }
+      persistState();
+      renderCompareResults();
+    }
+
+    /* Smart Paste Parser */
+    function openPasteModal() {
+      const sel = document.getElementById('pasteTargetCandidate');
+      sel.innerHTML = state.compareDraft.candidates.map((c, idx) =>
+        `<option value="${idx}">${escapeHtml(c.label)}</option>`
+      ).join('');
+      document.getElementById('pasteRawText').value = '';
+      document.getElementById('pasteIsInch').checked = state.unit === 'inch';
+      document.getElementById('pasteIsCirc').checked = false;
+      openModal('pasteModal');
+    }
+
+    function applySmartPaste() {
+      const raw = document.getElementById('pasteRawText').value;
+      if (!raw.trim()) {
+        showToast('붙여넣을 텍스트를 입력해 주세요.');
+        return;
+      }
+      const targetIdx = parseInt(document.getElementById('pasteTargetCandidate').value, 10) || 0;
+      const isInch = document.getElementById('pasteIsInch').checked;
+      const isCirc = document.getElementById('pasteIsCirc').checked;
+
+      const keywordMap = {
+        length: /총장|기장|총기장|length/,
+        shoulder: /어깨|어깨너비|shoulder/,
+        chest: /가슴|바스트|품|chest|bust/,
+        sleeve: /소매|팔길이|sleeve/,
+        armhole: /암홀|armhole/,
+        waist: /허리|waist/,
+        hip: /엉덩이|힙|hip/,
+        thigh: /허벅지|thigh/,
+        rise: /밑위|rise/,
+        hem: /밑단|hem/
+      };
+
+      const fields = CATEGORY_FIELDS[state.compareDraft.category] || [];
+      const tokens = raw.replace(/\t/g, ' ').replace(/\//g, '\n').split(/\n+/);
+      let matchedCount = 0;
+
+      if (!state.compareDraft.candidates[targetIdx].measurements) {
+        state.compareDraft.candidates[targetIdx].measurements = {};
+      }
+
+      tokens.forEach(line => {
+        const cleanLine = line.toLowerCase();
+        fields.forEach(f => {
+          const rx = keywordMap[f.key];
+          if (rx && rx.test(cleanLine)) {
+            const numMatch = line.match(/(\d+(?:\.\d+)?)/);
+            if (numMatch) {
+              let v = parseFloat(numMatch[1]);
+              if (isInch) v = v * 2.54;
+              if (isCirc && f.halfHelper) v = v / 2;
+              state.compareDraft.candidates[targetIdx].measurements[f.key] = round1(v);
+              matchedCount++;
+            }
+          }
+        });
+      });
+
+      if (matchedCount === 0) {
+        showToast('인식된 항목이 없습니다. 항목명과 숫자를 함께 붙여넣어 주세요.');
+        return;
+      }
+
+      persistState();
+      closeModal('pasteModal');
+      renderCandidateInputTable();
+      renderCompareResults();
+      showToast(`${matchedCount}개 항목을 자동으로 입력했습니다.`);
+    }
+
+    /* Comparison Scoring & Delta Classification */
+    function getDeltaStatus(cmDiff) {
+      const tol = state.toleranceCm || 1.5;
+      if (Math.abs(cmDiff) <= tol) return { cls: 'badge-sage', label: '거의 일치', color: 'var(--sage)' };
+      if (cmDiff > tol && cmDiff <= 4.0) return { cls: 'badge-slate', label: '여유', color: 'var(--slate)' };
+      if (cmDiff > 4.0) return { cls: 'badge-amber', label: '꽤 큼', color: 'var(--amber)' };
+      return { cls: 'badge-rose', label: '작음', color: 'var(--rose)' };
+    }
+
+    function renderCompareResults() {
+      const section = document.getElementById('compareResultsSection');
+      const base = getBaselineObject();
+      if (!base) {
+        section.innerHTML = '';
+        return;
+      }
+
+      const draft = state.compareDraft;
+      const fields = CATEGORY_FIELDS[draft.category] || [];
+
+      // Calculate MAE for each candidate
+      const scored = draft.candidates.map((c, idx) => {
+        const diffs = [];
+        fields.forEach(f => {
+          const bVal = Number(base.measurements?.[f.key]);
+          const cVal = Number(c.measurements?.[f.key]);
+          if (Number.isFinite(bVal) && Number.isFinite(cVal)) {
+            diffs.push({ key: f.key, label: f.label, base: bVal, cand: cVal, diff: round1(cVal - bVal) });
+          }
+        });
+        const mae = diffs.length > 0 ? diffs.reduce((s, d) => s + Math.abs(d.diff), 0) / diffs.length : Infinity;
+        return { idx, label: c.label, diffs, mae };
+      });
+
+      const validScored = scored.filter(s => s.diffs.length > 0);
+      if (validScored.length === 0) {
+        section.innerHTML = `
+          <div class="empty-state">
+            <h3>후보 치수를 입력하면 바로 비교해 드립니다</h3>
+            <p>위 표에 쇼핑몰 상세페이지 치수를 입력하거나 스마트 복붙 파서를 사용해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const winner = validScored.reduce((best, cur) => (cur.mae < best.mae ? cur : best), validScored[0]);
+      const activeIdx = draft.selectedCandidateIndex < draft.candidates.length ? draft.selectedCandidateIndex : winner.idx;
+      const activeScored = scored[activeIdx] || winner;
+
+      // Build Korean Summary Sentence
+      const bigDiffs = [...winner.diffs].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 2);
+      let summaryText = `'${escapeHtml(winner.label)}' 사이즈가 기준 옷과 평균 오차 ${fmtNum(state.unit === 'inch' ? winner.mae / 2.54 : winner.mae)}${state.unit}로 가장 유사합니다.`;
+      if (bigDiffs.length > 0) {
+        const parts = bigDiffs.map(d => {
+          const adj = Math.abs(d.diff) <= state.toleranceCm ? '거의 같습니다' : (d.diff > 0 ? '여유롭습니다' : '작거나 짧습니다');
+          return `${d.label} ${fmtDelta(d.diff)}${state.unit} ${adj}`;
+        });
+        summaryText = `<strong>${escapeHtml(winner.label)}</strong> 사이즈는 기준 옷 대비 ${parts.join(', ')}.`;
+      }
+
+      // Table HTML
+      const headCols = draft.candidates.map((c, idx) =>
+        `<th class="${idx === activeIdx ? 'active-col' : ''}" style="cursor:pointer;" onclick="selectActiveCandidate(${idx})">
+          ${escapeHtml(c.label)} ${idx === winner.idx ? '<span class="badge badge-sage" style="font-size:10px;padding:1px 5px;">추천</span>' : ''}
+        </th>`
+      ).join('');
+
+      const tableRows = fields.map(f => {
+        const bVal = base.measurements?.[f.key];
+        const tds = draft.candidates.map((c, idx) => {
+          const cVal = c.measurements?.[f.key];
+          if (!Number.isFinite(Number(bVal)) || !Number.isFinite(Number(cVal))) {
+            return `<td class="${idx === activeIdx ? 'active-col' : ''}">${Number.isFinite(Number(cVal)) ? fmtNum(cmToDisplay(cVal)) : '-'}</td>`;
+          }
+          const diff = round1(Number(cVal) - Number(bVal));
+          const st = getDeltaStatus(diff);
+          return `
+            <td class="${idx === activeIdx ? 'active-col' : ''}">
+              <div style="font-weight:600;">${fmtNum(cmToDisplay(cVal))}</div>
+              <span class="badge ${st.cls}" style="font-size:11px;padding:1px 6px;margin-top:3px;">${fmtDelta(diff)}</span>
+            </td>
+          `;
+        }).join('');
+        return `<tr><td><strong>${f.label}</strong></td><td>${Number.isFinite(Number(bVal)) ? fmtNum(cmToDisplay(bVal)) : '-'}</td>${tds}</tr>`;
+      }).join('');
+
+      // Bar Chart HTML for active candidate
+      const barsHtml = activeScored.diffs.map(d => {
+        const maxRef = Math.max(d.base, d.cand, 1) * 1.18;
+        const basePct = Math.min(96, (d.base / maxRef) * 100);
+        const candPct = Math.min(100, (d.cand / maxRef) * 100);
+        const st = getDeltaStatus(d.diff);
+        return `
+          <div>
+            <div class="bar-row-head">
+              <span><strong>${d.label}</strong> <span style="color:var(--ink-secondary);font-size:12px;">기준 ${fmtNum(cmToDisplay(d.base))} → ${fmtNum(cmToDisplay(d.cand))}</span></span>
+              <span class="badge ${st.cls}" style="font-size:11px;">${fmtDelta(d.diff)}${state.unit}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${candPct}%; background:${st.color}; opacity:0.85;"></div>
+              <div class="bar-baseline-marker" style="left:${basePct}%;" title="기준 옷"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      section.innerHTML = `
+        <div class="winner-card">
+          <div class="winner-title-row">
+            <div>
+              <span class="badge badge-sage" style="margin-bottom:6px;">가장 유사한 추천 사이즈</span>
+              <div class="winner-size">${escapeHtml(winner.label)} 사이즈</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveCandidateToCloset(${activeIdx})">
+              선택 사이즈(${escapeHtml(activeScored.label)}) 내 옷장에 저장
+            </button>
+          </div>
+          <p class="winner-summary">${summaryText}</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div class="step-label" style="margin:0;"><span class="step-num">3</span> 오차 비교 테이블</div>
+            <span style="font-size:12px;color:var(--ink-muted);">사이즈 열을 클릭해 아래 시각화 대상을 바꿀 수 있습니다.</span>
+          </div>
+          <div class="candidate-grid-wrap">
+            <table class="compare-res-table">
+              <thead><tr><th>항목</th><th>기준 옷</th>${headCols}</tr></thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--sage);"></i>거의 일치 (±${fmtNum(state.unit === 'inch' ? state.toleranceCm / 2.54 : state.toleranceCm)}${state.unit})</span>
+            <span><i class="legend-dot" style="background:var(--slate);"></i>여유/큼</span>
+            <span><i class="legend-dot" style="background:var(--amber);"></i>꽤 큼/김</span>
+            <span><i class="legend-dot" style="background:var(--rose);"></i>작음/타이트</span>
+          </div>
+        </div>
+
+        <div class="results-viz-grid">
+          <div class="card">
+            <h3 style="margin:0 0 14px;font-size:15px;">막대 비교 (${escapeHtml(activeScored.label)} vs 기준 옷)</h3>
+            <div class="bar-chart-list">${barsHtml}</div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 12px;font-size:15px;">실루엣 차이 (${escapeHtml(activeScored.label)})</h3>
+            <div class="silhouette-wrap">
+              ${buildSilhouetteSVG(draft.category, activeScored.diffs)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectActiveCandidate(idx) {
+      state.compareDraft.selectedCandidateIndex = idx;
+      persistState();
+      renderCompareResults();
+    }
+
+    function saveCandidateToCloset(idx) {
+      const c = state.compareDraft.candidates[idx];
+      if (!c) return;
+      openGarmentModal(null, state.compareDraft.category, {
+        category: state.compareDraft.category,
+        brand: state.compareDraft.brand || '',
+        name: state.compareDraft.name || `${state.compareDraft.category} (${c.label})`,
+        size: c.label,
+        fit: '적당함',
+        source: '상세페이지',
+        measurements: { ...(c.measurements || {}) }
+      });
+    }
+
+    function buildSilhouetteSVG(category, diffs) {
+      const map = {};
+      diffs.forEach(d => { map[d.key] = fmtDelta(d.diff); });
+      const tag = (key, x, y, prefix) => map[key] ? `
+        <g>
+          <rect x="${x - 32}" y="${y - 11}" width="64" height="20" rx="6" fill="#FFFFFF" stroke="#D5D0C6" stroke-width="1"/>
+          <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1C1E">${prefix} ${map[key]}</text>
+        </g>` : '';
+
+      if (category === '하의') {
+        return `
+          <svg viewBox="0 0 240 250" width="220" height="230" aria-label="하의 실루엣">
+            <path d="M72 24 H168 L178 228 H134 L120 112 L106 228 H62 Z" fill="#EFECE5" stroke="#1C1C1E" stroke-width="1.8" stroke-linejoin="round"/>
+            ${tag('waist', 120, 26, '허리')}
+            ${tag('hip', 120, 72, '힙')}
+            ${tag('rise', 120, 102, '밑위')}
+            ${tag('thigh', 82, 134, '허벅')}
+            ${tag('length', 194, 130, '총장')}
+            ${tag('hem', 156, 224, '밑단')}
+          </svg>`;
+      }
+      if (category === '스커트') {
+        return `
+          <svg viewBox="0 0 240 240" width="220" height="220" aria-label="스커트 실루엣">
+            <path d="M84 28 H156 L194 214 H46 Z" fill="#EFECE5" stroke="#1C1C1E" stroke-width="1.8" stroke-linejoin="round"/>
+            ${tag('waist', 120, 28, '허리')}
+            ${tag('hip', 120, 92, '힙')}
+            ${tag('length', 192, 122, '총장')}
+            ${tag('hem', 120, 212, '밑단')}
+          </svg>`;
+      }
+      if (category === '원피스') {
+        return `
+          <svg viewBox="0 0 240 250" width="220" height="230" aria-label="원피스 실루엣">
+            <path d="M88 26 L120 40 L152 26 L186 58 L166 94 L152 80 L160 124 L184 226 H56 L80 124 L88 80 L74 94 L54 58 Z" fill="#EFECE5" stroke="#1C1C1E" stroke-width="1.8" stroke-linejoin="round"/>
+            ${tag('shoulder', 120, 22, '어깨')}
+            ${tag('chest', 120, 82, '가슴')}
+            ${tag('waist', 120, 124, '허리')}
+            ${tag('hip', 120, 166, '힙')}
+            ${tag('length', 196, 130, '총장')}
+          </svg>`;
+      }
+      // Top / Outer
+      return `
+        <svg viewBox="0 0 240 230" width="220" height="210" aria-label="상의 실루엣">
+          <path d="M86 30 L120 44 L154 30 L198 66 L178 104 L158 88 V200 H82 V88 L62 104 L42 66 Z" fill="#EFECE5" stroke="#1C1C1E" stroke-width="1.8" stroke-linejoin="round"/>
+          ${tag('shoulder', 120, 24, '어깨')}
+          ${tag('chest', 120, 108, '가슴')}
+          ${tag('sleeve', 192, 86, '소매')}
+          ${tag('length', 120, 198, '총장')}
+        </svg>`;
+    }
+
+    /* ============================================================
+       TAB 3: PROFILE, SETTINGS & BACKUP
+    ============================================================ */
+    function renderSettingsUI() {
+      const grid = document.getElementById('profileFormGrid');
+      grid.innerHTML = PROFILE_FIELDS.map(f => {
+        const rawVal = state.profile[f.key];
+        const disp = rawVal === '' || rawVal === undefined ? '' : (f.rawMm ? rawVal : cmToDisplay(rawVal));
+        return `
+          <div class="field-group">
+            <label class="field-label" for="pf_${f.key}">${f.label}${f.rawMm ? '' : ` (${state.unit})`}</label>
+            <input type="text" inputmode="decimal" id="pf_${f.key}" class="input" value="${disp}" placeholder="-" />
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('toleranceRange').value = state.toleranceCm;
+      updateToleranceLabel(state.toleranceCm);
+
+      const apiKeyInput = document.getElementById('geminiApiKeyInput');
+      if (apiKeyInput) {
+        apiKeyInput.value = getSavedApiKey();
+      }
+    }
+
+    function getSavedApiKey() {
+      try {
+        return localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveApiKeySetting() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE_KEY, val);
+          showToast('개인 Gemini API 키를 저장했습니다.');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE_KEY);
+          showToast('API 키를 비웠습니다. 내장 연동을 사용합니다.');
+        }
+      } catch (e) {
+        showToast('API 키 저장 중 오류가 발생했습니다.');
+      }
+    }
+
+    function clearApiKeySetting() {
+      try {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch (e) {}
+      document.getElementById('geminiApiKeyInput').value = '';
+      showToast('저장된 API 키를 삭제했습니다.');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const btn = document.getElementById('toggleApiKeyVisBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '숨기기';
+      } else {
+        input.type = 'password';
+        btn.textContent = '보기';
+      }
+    }
+
+    function saveProfileFromUI() {
+      PROFILE_FIELDS.forEach(f => {
+        const el = document.getElementById(`pf_${f.key}`);
+        if (!el) return;
+        const val = el.value.trim();
+        if (!val) {
+          state.profile[f.key] = '';
+        } else {
+          state.profile[f.key] = f.rawMm ? parseCleanNumber(val) : displayToCm(val);
+        }
+      });
+      persistState();
+      showToast('신체 스펙이 저장되었습니다.');
+    }
+
+    function onToleranceChange(val) {
+      state.toleranceCm = parseFloat(val);
+      updateToleranceLabel(state.toleranceCm);
+      persistState();
+    }
+
+    function updateToleranceLabel(cmVal) {
+      const disp = state.unit === 'inch' ? round1(cmVal / 2.54) : cmVal;
+      document.getElementById('toleranceValueLabel').textContent = `${disp} ${state.unit}`;
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fitnote-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일을 다운로드했습니다.');
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.garments)) {
+            showToast('올바른 핏노트 백업 파일이 아닙니다.');
+            return;
+          }
+          openConfirmModal(
+            '백업 파일 불러오기',
+            `파일의 옷 ${parsed.garments.length}벌로 현재 데이터를 교체할까요?`,
+            () => {
+              state = { ...getDefaultState(), ...parsed };
+              persistState();
+              syncUnitUI();
+              renderCloset();
+              renderCompareAll();
+              renderSettingsUI();
+              showToast('백업 데이터를 불러왔습니다.');
+            }
+          );
+        } catch (e) {
+          showToast('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openConfirmModal(
+        '전체 데이터 초기화',
+        '저장된 모든 옷과 체형 설정이 삭제되고 초기 예시 상태로 되돌아갑니다.',
+        () => {
+          state = getDefaultState();
+          persistState();
+          syncUnitUI();
+          renderCloset();
+          renderCompareAll();
+          renderSettingsUI();
+          showToast('전체 데이터가 초기화되었습니다.');
+        }
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ============================================================
+       AI Screenshot Auto-Input (Gemini Multimodal API)
+    ============================================================ */
+    let aiMode = 'closet'; // 'closet' | 'garmentModal' | 'compare'
+    let aiTempImageDataUrl = null; // Never saved to localStorage
+    let aiExtracted = null; // { category, unit, brand, name, isCircumference, circApplied, rows: [{ size, measurements }] }
+    let aiSelectedSingleIdx = 0;
+    let aiSelectedCompareIndices = [];
+
+    function openScreenshotModal(mode = 'closet') {
+      aiMode = mode;
+      resetScreenshotStep1();
+      openModal('screenshotModal');
+    }
+
+    function closeScreenshotModal() {
+      closeModal('screenshotModal');
+      // Immediately clear temporary image reference from memory
+      aiTempImageDataUrl = null;
+      const thumb = document.getElementById('aiPreviewThumb');
+      if (thumb) thumb.src = '';
+      const zoomed = document.getElementById('zoomedImg');
+      if (zoomed) zoomed.src = '';
+      const fileInput = document.getElementById('aiFileInput');
+      if (fileInput) fileInput.value = '';
+    }
+
+    function setAiStepUI(step) {
+      const items = document.querySelectorAll('#aiStepIndicator .si-item');
+      items.forEach(el => {
+        const s = parseInt(el.dataset.step, 10);
+        el.classList.toggle('active', s === step);
+        el.classList.toggle('done', s < step);
+      });
+    }
+
+    function resetScreenshotStep1() {
+      setAiStepUI(1);
+      aiTempImageDataUrl = null;
+      aiExtracted = null;
+      document.getElementById('aiStep1Pane').style.display = 'block';
+      document.getElementById('aiLoadingPane').style.display = 'none';
+      document.getElementById('aiErrorPane').style.display = 'none';
+      document.getElementById('aiReviewPane').style.display = 'none';
+      document.getElementById('aiBackToStep1Btn').style.display = 'none';
+      document.getElementById('aiApplyBtn').style.display = 'none';
+      document.getElementById('aiSampleDemoBadge').style.display = 'none';
+    }
+
+    function handleScreenshotFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      processImageFile(file);
+    }
+
+    // Drag & Drop and Clipboard Paste support
+    (function setupScreenshotDropAndPaste() {
+      const dz = document.getElementById('aiDropzone');
+      if (dz) {
+        ['dragenter', 'dragover'].forEach(evtName => {
+          dz.addEventListener(evtName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+          dz.addEventListener(evtName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.remove('dragover');
+          });
+        });
+        dz.addEventListener('drop', e => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file && file.type.startsWith('image/')) {
+            processImageFile(file);
+          } else {
+            showToast('이미지 파일만 올릴 수 있습니다.');
+          }
+        });
+      }
+
+      document.addEventListener('paste', e => {
+        const modalOpen = document.getElementById('screenshotModal').classList.contains('open');
+        if (!modalOpen) return;
+        const items = e.clipboardData?.items || [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              processImageFile(file);
+              break;
+            }
+          }
+        }
+      });
+    })();
+
+    function compressImageToDataUrl(file, maxWidth = 1400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지 로드 실패'));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processImageFile(file) {
+      setAiStepUI(2);
+      document.getElementById('aiStep1Pane').style.display = 'none';
+      document.getElementById('aiErrorPane').style.display = 'none';
+      document.getElementById('aiReviewPane').style.display = 'none';
+      document.getElementById('aiLoadingPane').style.display = 'block';
+
+      try {
+        aiTempImageDataUrl = await compressImageToDataUrl(file, 1400);
+        const base64Data = aiTempImageDataUrl.split(',')[1];
+        const parsed = await callGeminiForSizeChart(base64Data, 'image/jpeg');
+        handleAiExtractionSuccess(parsed, false);
+      } catch (err) {
+        document.getElementById('aiLoadingPane').style.display = 'none';
+        document.getElementById('aiErrorPane').style.display = 'block';
+        document.getElementById('aiBackToStep1Btn').style.display = 'inline-flex';
+        document.getElementById('aiErrorMessage').innerHTML =
+          `<strong>사진 인식에 실패했습니다.</strong><br />외부 환경에서 사진 인식을 쓰려면 <strong>[체형·설정]</strong>에 개인 Gemini API 키를 넣거나, 아래 <strong>'글자 복붙 파서'</strong> 기능을 이용해 주세요.`;
+      }
+    }
+
+    async function callGeminiForSizeChart(base64Data, mimeType) {
+      const apiKey = getSavedApiKey(); // empty string works in Canvas preview
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const promptText = `당신은 의류 쇼핑몰 사이즈표 분석 전문가입니다. 첨부된 이미지의 사이즈표에서 모든 정보를 추출해 아래 JSON 형식으로만 응답하세요.
+규칙:
+- category: "상의", "아우터", "하의", "스커트", "원피스" 중 하나
+- unit: "cm" 또는 "inch"
+- brand: 브랜드명 (없으면 "")
+- name: 상품명 (없으면 "")
+- isCircumference: 표에 가슴둘레/허리둘레/엉덩이둘레/허벅지둘레/밑단둘레/circumference 등 '둘레' 표기가 있으면 true, 단면이면 false
+- rows: 각 사이즈 행 배열. size는 "XS","S","M","L","XL","FREE" 등 문자열. measurements 키는 다음 표준 키만 사용: length(총장/기장), shoulder(어깨너비), chest(가슴단면/둘레), sleeve(소매길이), armhole(암홀), waist(허리), hip(엉덩이/힙), thigh(허벅지), rise(밑위), hem(밑단). 값은 순수 숫자(소수점 포함)만 입력.
+
+응답 JSON 예시:
+{"category":"상의","unit":"cm","brand":"","name":"","isCircumference":false,"rows":[{"size":"S","measurements":{"length":65,"shoulder":44,"chest":50,"sleeve":58}}]}`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType, data: base64Data } }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json'
+        }
+      };
+
+      const delays = [1000, 2000];
+      let lastErr = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          return JSON.parse(cleaned);
+        } catch (e) {
+          lastErr = e;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastErr || new Error('Gemini API 호출 실패');
+    }
+
+    function runSampleScreenshotDemo() {
+      aiTempImageDataUrl = 'https://placehold.co/400x260/EFECE5/1C1C1E?text=Sample+Size+Chart';
+      const demo = {
+        category: '상의',
+        unit: 'cm',
+        brand: '[샘플] 데일리 코튼',
+        name: '세미 오버핏 옥스포드 셔츠',
+        isCircumference: true,
+        rows: [
+          { size: 'S', measurements: { length: 66, shoulder: 44, chest: 102, sleeve: 58 } },
+          { size: 'M', measurements: { length: 68.5, shoulder: 46, chest: 108, sleeve: 59.5 } },
+          { size: 'L', measurements: { length: 71, shoulder: 48, chest: 114, sleeve: 61 } }
+        ]
+      };
+      handleAiExtractionSuccess(demo, true);
+    }
+
+    function normalizeAiRowMeasurements(rawMeasurements, isInch) {
+      const out = {};
+      if (!rawMeasurements || typeof rawMeasurements !== 'object') return out;
+      Object.entries(rawMeasurements).forEach(([k, v]) => {
+        const match = String(v).match(/(\d+(?:\.\d+)?)/);
+        if (match) {
+          let num = parseFloat(match[1]);
+          if (isInch) num = num * 2.54;
+          out[k] = round1(num);
+        }
+      });
+      return out;
+    }
+
+    function handleAiExtractionSuccess(parsed, isDemo) {
+      const validCat = CATEGORIES.includes(parsed.category) ? parsed.category : '상의';
+      const isInch = String(parsed.unit || 'cm').toLowerCase().includes('in');
+      const rows = Array.isArray(parsed.rows) ? parsed.rows : [];
+      if (rows.length === 0) {
+        throw new Error('추출된 사이즈 행이 없습니다.');
+      }
+
+      aiExtracted = {
+        category: validCat,
+        unit: isInch ? 'inch' : 'cm',
+        brand: parsed.brand || '',
+        name: parsed.name || '',
+        isCircumference: Boolean(parsed.isCircumference),
+        circApplied: false,
+        rows: rows.map(r => ({
+          size: String(r.size || 'FREE'),
+          measurements: normalizeAiRowMeasurements(r.measurements, isInch)
+        }))
+      };
+
+      aiSelectedSingleIdx = 0;
+      aiSelectedCompareIndices = aiExtracted.rows.slice(0, 3).map((_, idx) => idx);
+
+      document.getElementById('aiLoadingPane').style.display = 'none';
+      document.getElementById('aiStep1Pane').style.display = 'none';
+      document.getElementById('aiErrorPane').style.display = 'none';
+      document.getElementById('aiReviewPane').style.display = 'flex';
+      document.getElementById('aiBackToStep1Btn').style.display = 'inline-flex';
+      document.getElementById('aiApplyBtn').style.display = 'inline-flex';
+      document.getElementById('aiSampleDemoBadge').style.display = isDemo ? 'inline-flex' : 'none';
+
+      const thumb = document.getElementById('aiPreviewThumb');
+      thumb.src = aiTempImageDataUrl || '';
+
+      document.getElementById('aiMetaSummary').textContent =
+        `${aiExtracted.category} · ${aiExtracted.rows.length}개 사이즈 감지 (${aiExtracted.brand ? aiExtracted.brand + ' ' : ''}${aiExtracted.name || ''})`;
+
+      const circBanner = document.getElementById('aiCircBanner');
+      circBanner.style.display = aiExtracted.isCircumference ? 'flex' : 'none';
+      document.getElementById('aiCircToggleBtn').textContent = '단면(÷2) 자동변환';
+
+      document.getElementById('aiApplyBtn').textContent =
+        aiMode === 'compare' ? '선택한 사이즈 비교표에 넣기' : '선택 사이즈 자동 채우기';
+
+      renderAiReviewUI();
+    }
+
+    function toggleAiCircumferenceHalf() {
+      if (!aiExtracted) return;
+      const fields = CATEGORY_FIELDS[aiExtracted.category] || [];
+      const halfKeys = fields.filter(f => f.halfHelper).map(f => f.key);
+      const divide = !aiExtracted.circApplied;
+
+      aiExtracted.rows.forEach(r => {
+        halfKeys.forEach(k => {
+          if (Number.isFinite(Number(r.measurements[k]))) {
+            r.measurements[k] = divide
+              ? round1(r.measurements[k] / 2)
+              : round1(r.measurements[k] * 2);
+          }
+        });
+      });
+
+      aiExtracted.circApplied = divide;
+      document.getElementById('aiCircToggleBtn').textContent = divide ? '원본값(둘레)으로 되돌리기' : '단면(÷2) 자동변환';
+      renderAiReviewUI();
+      showToast(divide ? '둘레 항목을 단면(÷2)으로 변환했습니다.' : '원본 둘레값으로 되돌렸습니다.');
+    }
+
+    function renderAiReviewUI() {
+      if (!aiExtracted) return;
+      const fields = CATEGORY_FIELDS[aiExtracted.category] || [];
+
+      // Single size chips for closet/garment modal
+      const pickerWrap = document.getElementById('aiClosetSizePicker');
+      if (aiMode === 'compare') {
+        pickerWrap.style.display = 'none';
+      } else {
+        pickerWrap.style.display = 'block';
+        document.getElementById('aiSizeChipGrid').innerHTML = aiExtracted.rows.map((r, idx) =>
+          `<button type="button" class="size-pick-chip ${idx === aiSelectedSingleIdx ? 'selected' : ''}" onclick="selectAiSingleSize(${idx})">${escapeHtml(r.size)}</button>`
+        ).join('');
+      }
+
+      // Editable table
+      const headerCols = [
+        aiMode === 'compare' ? '<th>선택</th>' : '',
+        '<th>사이즈</th>',
+        ...fields.map(f => `<th>${f.label.replace('단면', '')}</th>`)
+      ].join('');
+
+      const bodyRows = aiExtracted.rows.map((r, rIdx) => {
+        const checked = aiSelectedCompareIndices.includes(rIdx);
+        const checkTd = aiMode === 'compare'
+          ? `<td><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleAiCompareCheck(${rIdx}, this)" /></td>`
+          : '';
+        const valTds = fields.map(f => {
+          const disp = r.measurements[f.key] !== undefined ? cmToDisplay(r.measurements[f.key]) : '';
+          return `<td><input type="text" inputmode="decimal" value="${disp}" onchange="editAiCell(${rIdx}, '${f.key}', this.value)" /></td>`;
+        }).join('');
+        return `<tr>${checkTd}<td><strong>${escapeHtml(r.size)}</strong></td>${valTds}</tr>`;
+      }).join('');
+
+      document.getElementById('aiExtractedTable').innerHTML =
+        `<thead><tr>${headerCols}</tr></thead><tbody>${bodyRows}</tbody>`;
+    }
+
+    function selectAiSingleSize(idx) {
+      aiSelectedSingleIdx = idx;
+      renderAiReviewUI();
+    }
+
+    function toggleAiCompareCheck(idx, checkbox) {
+      if (checkbox.checked) {
+        if (aiSelectedCompareIndices.length >= 3) {
+          checkbox.checked = false;
+          showToast('비교표에는 최대 3개까지 넣을 수 있습니다.');
+          return;
+        }
+        aiSelectedCompareIndices.push(idx);
+      } else {
+        aiSelectedCompareIndices = aiSelectedCompareIndices.filter(i => i !== idx);
+      }
+    }
+
+    function editAiCell(rowIdx, key, rawVal) {
+      const cmVal = displayToCm(rawVal);
+      if (cmVal === undefined) {
+        delete aiExtracted.rows[rowIdx].measurements[key];
+      } else {
+        aiExtracted.rows[rowIdx].measurements[key] = cmVal;
+      }
+    }
+
+    function applyExtractedToTarget() {
+      if (!aiExtracted) return;
+      setAiStepUI(3);
+
+      if (aiMode === 'compare') {
+        if (aiSelectedCompareIndices.length === 0) {
+          showToast('비교표에 넣을 사이즈를 1개 이상 선택해 주세요.');
+          return;
+        }
+        state.compareDraft.category = aiExtracted.category;
+        if (aiExtracted.brand) state.compareDraft.brand = aiExtracted.brand;
+        if (aiExtracted.name) state.compareDraft.name = aiExtracted.name;
+        state.compareDraft.candidates = aiSelectedCompareIndices.map(i => ({
+          label: aiExtracted.rows[i].size,
+          measurements: { ...aiExtracted.rows[i].measurements }
+        }));
+        state.compareDraft.selectedCandidateIndex = 0;
+        persistState();
+        closeScreenshotModal();
+        renderCompareAll();
+        showToast(`${state.compareDraft.candidates.length}개 후보 사이즈를 비교표에 채웠습니다.`);
+        document.getElementById('compareResultsSection')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      // Closet or Garment modal mode
+      const row = aiExtracted.rows[aiSelectedSingleIdx] || aiExtracted.rows[0];
+      const prefill = {
+        category: aiExtracted.category,
+        brand: aiExtracted.brand,
+        name: aiExtracted.name || `${aiExtracted.category} (${row.size})`,
+        size: row.size,
+        fit: '인생핏',
+        source: '상세페이지',
+        measurements: { ...row.measurements }
+      };
+
+      const targetMode = aiMode;
+      closeScreenshotModal();
+      if (targetMode === 'garmentModal') {
+        modalSelectedCategory = prefill.category;
+        renderModalCategoryPills();
+        renderModalMeasurementFields(prefill.measurements);
+        if (prefill.brand && !document.getElementById('gBrand').value) document.getElementById('gBrand').value = prefill.brand;
+        if (prefill.name && !document.getElementById('gName').value) document.getElementById('gName').value = prefill.name;
+        document.getElementById('gSize').value = prefill.size;
+      } else {
+        openGarmentModal(null, prefill.category, prefill);
+      }
+
+      // 2-second highlight glow on autofilled inputs
+      setTimeout(() => {
+        document.querySelectorAll('#modalMeasurementFields input').forEach(el => {
+          if (el.value) el.classList.add('highlight-autofill');
+        });
+      }, 60);
+      showToast(`${row.size} 사이즈 치수를 자동으로 채웠습니다.`);
+    }
+
+    function openImageZoom() {
+      const thumb = document.getElementById('aiPreviewThumb');
+      if (!thumb?.src) return;
+      document.getElementById('zoomedImg').src = thumb.src;
+      document.getElementById('imageZoomOverlay').classList.add('open');
+    }
+
+    function fallbackToSmartPaste() {
+      closeScreenshotModal();
+      switchTab('compare');
+      openPasteModal();
+    }
+
+    /* ============================================================
+       Initialize App
+    ============================================================ */
+    syncUnitUI();
+    renderCloset();
+    renderCompareAll();
+    renderSettingsUI();
+  </script>
+</body>
+</html>
