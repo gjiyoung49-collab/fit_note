@@ -1915,10 +1915,10 @@
           <div class="acc-body">
             <label class="field-label" for="geminiModelInput">사용할 Gemini 모델명</label>
             <div class="input-with-btn">
-              <input type="text" class="input input-sm" id="geminiModelInput" placeholder="gemini-2.5-flash" />
+              <input type="text" class="input input-sm" id="geminiModelInput" placeholder="gemini-4-hydrogen" />
               <button type="button" class="btn btn-outline btn-sm" id="saveModelBtn">저장</button>
             </div>
-            <p class="muted-note">기본값은 <code>gemini-2.5-flash</code>이며, 404(모델 없음) 오류 시 <code>gemini-2.0-flash</code>, <code>gemini-1.5-flash</code> 순으로 자동 시도합니다.</p>
+            <p class="muted-note">기본값은 <code>gemini-4-hydrogen</code>이며, 404(모델 없음)·503(일시 혼잡)·시간 초과 시 <code>gemini-helium</code>, <code>gemini-3.5-flash-lite</code> 순으로 자동 시도합니다. (내 키에서 사용 가능한 모델 ID는 Google AI Studio의 모델 목록에서 확인하세요.)</p>
           </div>
         </details>
 
@@ -2119,11 +2119,11 @@
 
           <div class="ocr-loading hidden" id="ocrLoadingBox">
             <div class="spinner"></div>
-            <div>사이즈표 숫자를 읽어오는 중이에요...</div>
+            <div id="ocrLoadingText">사이즈표 숫자를 읽어오는 중이에요...</div>
           </div>
 
           <div class="notice-bar notice-warn hidden" id="ocrErrorBox" style="margin-top:12px;">
-            <span id="ocrErrorText"></span>
+            <span id="ocrErrorText" style="white-space:pre-line; word-break:break-word;"></span>
             <button type="button" class="btn btn-outline btn-sm" id="ocrErrorPasteBtn">복붙 파서로 전환</button>
           </div>
         </div>
@@ -2231,8 +2231,19 @@
 
       const STORAGE_KEY = 'fitnote_data_v1';
       const API_KEY_STORAGE = 'fitnote_gemini_key_v1';
-      const DEFAULT_MODEL = 'gemini-2.5-flash';
-      const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      const DEFAULT_MODEL = 'gemini-4-hydrogen';
+      const FALLBACK_MODELS = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash-lite'];
+      const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-latest']);
+
+      function cleanModelId(raw) {
+        return String(raw || '').trim().replace(/^models\//, '');
+      }
+
+      function normalizeModelId(raw) {
+        const cleaned = cleanModelId(raw);
+        if (!cleaned || DEPRECATED_MODELS.has(cleaned)) return DEFAULT_MODEL;
+        return cleaned;
+      }
       const INCH_PER_CM = 2.54;
 
       const CATEGORIES = {
@@ -2450,10 +2461,12 @@
           if (!raw) return base;
           const parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== 'object') return base;
+          const mergedSettings = Object.assign({}, base.settings, parsed.settings || {});
+          mergedSettings.geminiModel = normalizeModelId(mergedSettings.geminiModel);
           return {
             items: Array.isArray(parsed.items) ? parsed.items : base.items,
             profile: Object.assign({}, base.profile, parsed.profile || {}),
-            settings: Object.assign({}, base.settings, parsed.settings || {}),
+            settings: mergedSettings,
             compare: Object.assign({}, base.compare, parsed.compare || {})
           };
         } catch (e) {
@@ -3312,7 +3325,7 @@
           const url = URL.createObjectURL(file);
           const img = new Image();
           img.onload = function () {
-            const maxDim = 1600;
+            const maxDim = 1024;
             let w = img.naturalWidth || img.width;
             let h = img.naturalHeight || img.height;
             if (w > maxDim || h > maxDim) {
@@ -3327,7 +3340,7 @@
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             URL.revokeObjectURL(url);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
             const base64 = dataUrl.split(',')[1];
             resolve({ base64, mimeType: 'image/jpeg' });
           };
@@ -3339,12 +3352,87 @@
         });
       }
 
-      async function callGeminiVision(base64, mimeType) {
+      function buildModelQueue(userModel) {
+        const preferred = normalizeModelId(userModel);
+        return Array.from(new Set([preferred, ...FALLBACK_MODELS]));
+      }
+
+      function sanitizeJsonControlChars(str) {
+        let out = '';
+        let inString = false;
+        let escaped = false;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (inString) {
+            if (escaped) {
+              out += ch;
+              escaped = false;
+            } else if (ch === '\\') {
+              out += ch;
+              escaped = true;
+            } else if (ch === '"') {
+              out += ch;
+              inString = false;
+            } else {
+              const code = str.charCodeAt(i);
+              if (ch === '\n') out += '\\n';
+              else if (ch === '\r') out += '\\r';
+              else if (ch === '\t') out += '\\t';
+              else if (code < 0x20) out += ' ';
+              else out += ch;
+            }
+          } else {
+            if (ch === '"') inString = true;
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function parseGeminiJson(rawText) {
+        const cleaned = String(rawText || '')
+          .replace(/^\s*```(?:json)?\s*/i, '')
+          .replace(/\s*```\s*$/i, '')
+          .trim();
+        const objStart = cleaned.indexOf('{');
+        const objEnd = cleaned.lastIndexOf('}');
+        const candidate = (objStart !== -1 && objEnd > objStart)
+          ? cleaned.slice(objStart, objEnd + 1)
+          : cleaned;
+        try {
+          return JSON.parse(candidate);
+        } catch (e1) {
+          const sanitized = sanitizeJsonControlChars(candidate);
+          try {
+            return JSON.parse(sanitized);
+          } catch (e2) {
+            return JSON.parse(sanitized.replace(/,\s*([}\]])/g, '$1'));
+          }
+        }
+      }
+
+      async function fetchGeminiOnce(endpoint, payload, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function callGeminiVision(base64, mimeType, onStatus) {
         const apiKey = getApiKey();
         if (!apiKey) throw new Error('NO_API_KEY');
 
-        const preferred = (state.settings.geminiModel || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
-        const modelsToTry = [preferred, ...FALLBACK_MODELS.filter((m) => m !== preferred)];
+        const modelsToTry = buildModelQueue(state.settings.geminiModel);
 
         const promptText =
           '이 이미지는 의류 쇼핑몰 사이즈표 스크린샷입니다. 표의 모든 사이즈 행과 실측 치수를 읽어 아래 JSON 형식으로만 응답하세요. 마크다운 설명 없이 순수 JSON만 출력하세요.\n' +
@@ -3352,47 +3440,77 @@
           '규칙:\n' +
           '1) 가슴둘레/허리둘레/엉덩이둘레/허벅지둘레/밑단둘레처럼 둘레(circumference)로 표기된 항목이 있으면 isCircumference를 true로 두고 해당 영문 키(chest, waist, hip, thigh, hem)를 circumferenceFields 배열에 넣으세요. 단면이면 false.\n' +
           '2) 숫자는 소수점을 유지하고 모르는 항목은 null.\n' +
-          '3) size는 표기된 그대로(예: XS, S, M, L, FREE, 44, 55, 66 등) 유지하세요.';
+          '3) size는 표기된 그대로(예: XS, S, M, L, FREE, 44, 55, 66 등) 유지하세요.\n' +
+          '4) 총장이 숏/베이직/롱(Short/Basic/Long) 등 여러 옵션으로 나뉘어 있으면 "S (숏)", "S (베이직)", "S (롱)"처럼 각각 별도 row로 분리해 숫자를 모두 보존하세요.';
+
+        const contents = [{
+          parts: [
+            { text: promptText },
+            { inlineData: { mimeType, data: base64 } }
+          ]
+        }];
 
         let lastErr = null;
         for (const model of modelsToTry) {
-          const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: promptText },
-                  { inlineData: { mimeType, data: base64 } }
-                ]
-              }],
-              generationConfig: { temperature: 0.1 }
-            })
-          });
-
-          if (res.ok) {
-            const json = await res.json();
-            const rawText = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
-              ? json.candidates[0].content.parts.map((p) => p.text || '').join('\n')
-              : '';
-            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-            const match = cleaned.match(/\{[\s\S]*\}/);
-            if (!match) throw new Error('응답에서 사이즈 JSON을 찾지 못했어요.');
-            return JSON.parse(match[0]);
+          if (typeof onStatus === 'function') {
+            onStatus(model + ' 모델로 사이즈표 숫자를 읽어오는 중이에요...');
           }
+          const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          const useLowThinking = model.startsWith('gemini-4');
+          const payload = {
+            contents,
+            generationConfig: Object.assign(
+              { temperature: 0.1, responseMimeType: 'application/json' },
+              useLowThinking ? { thinkingConfig: { thinkingLevel: 'low' } } : {}
+            )
+          };
 
-          let errMsg = 'HTTP ' + res.status;
           try {
-            const errJson = await res.json();
-            if (errJson && errJson.error && errJson.error.message) {
-              errMsg = 'HTTP ' + res.status + ': ' + errJson.error.message;
-            }
-          } catch (e) {}
+            let result = await fetchGeminiOnce(endpoint, payload, 20000);
 
-          lastErr = new Error(errMsg);
-          // Only retry next fallback model on 404 (model not found)
-          if (res.status !== 404) throw lastErr;
+            // If a model rejects thinkingConfig with HTTP 400, retry once without it
+            if (!result.ok && result.status === 400 && useLowThinking) {
+              const errMsgCheck = (result.data && result.data.error && result.data.error.message) || '';
+              if (/thinking/i.test(errMsgCheck)) {
+                const retryPayload = {
+                  contents,
+                  generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+                };
+                result = await fetchGeminiOnce(endpoint, retryPayload, 20000);
+              }
+            }
+
+            if (result.ok) {
+              const parts = (result.data && result.data.candidates && result.data.candidates[0] && result.data.candidates[0].content && Array.isArray(result.data.candidates[0].content.parts))
+                ? result.data.candidates[0].content.parts
+                : [];
+              const rawText = parts
+                .filter((p) => !p.thought && typeof p.text === 'string')
+                .map((p) => p.text)
+                .join('\n');
+              if (!rawText) throw new Error('응답 본문이 비어 있어요. 사이즈표만 더 선명하게 잘라 다시 올려 보세요.');
+              const parsed = parseGeminiJson(rawText);
+              if (!parsed || typeof parsed !== 'object') throw new Error('응답 JSON을 해석하지 못했어요.');
+              return parsed;
+            }
+
+            const errDetail = (result.data && result.data.error && result.data.error.message)
+              ? ('HTTP ' + result.status + ': ' + result.data.error.message)
+              : ('HTTP ' + result.status);
+            lastErr = new Error(errDetail);
+            // Retry next fallback model only on 404 (not found) or 503 (overloaded)
+            if (result.status === 404 || result.status === 503) continue;
+            throw lastErr;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              lastErr = new Error(model + ' 응답 시간이 초과되었어요(20초).');
+              continue;
+            }
+            lastErr = err;
+            if (!/^HTTP (404|503)/.test((err && err.message) || '')) {
+              throw lastErr;
+            }
+          }
         }
         throw lastErr || new Error('Gemini API 호출에 실패했어요.');
       }
@@ -3415,17 +3533,36 @@
           return;
         }
 
+        const loadingTextEl = $('ocrLoadingText');
+        if (loadingTextEl) loadingTextEl.textContent = '이미지 압축 및 AI 호출 준비 중...';
         $('ocrLoadingBox').classList.remove('hidden');
         try {
           const { base64, mimeType } = await compressImageToBase64(file);
-          const parsed = await callGeminiVision(base64, mimeType);
+          const parsed = await callGeminiVision(base64, mimeType, (msg) => {
+            if (loadingTextEl) loadingTextEl.textContent = msg;
+          });
           // Release preview memory immediately after extraction
           clearOcrImageMemory();
           loadOcrResultIntoStep2(parsed);
         } catch (err) {
-          $('ocrErrorText').textContent = err.message === 'NO_API_KEY'
-            ? 'API 키가 등록되지 않았어요.'
-            : '사진 인식에 실패했습니다. (' + err.message + ')';
+          const rawMsg = (err && err.message) || '알 수 없는 오류';
+          let hint = '';
+          if (rawMsg === 'NO_API_KEY') {
+            hint = '체형·설정에서 Gemini API 키를 등록해 주세요.';
+          } else if (/400|API key not valid/i.test(rawMsg)) {
+            hint = '\n→ API 키 앞뒤 공백이나 폐기 여부를 확인해 다시 저장해 주세요.';
+          } else if (/401|403/i.test(rawMsg)) {
+            hint = '\n→ API 키 권한 또는 리퍼러 제한 설정을 Google AI Studio에서 확인해 주세요.';
+          } else if (/404/i.test(rawMsg)) {
+            hint = '\n→ 체형·설정 → 고급 설정(모델 이름 변경)에서 활성 모델 ID로 바꿔 [저장]해 주세요.';
+          } else if (/429/i.test(rawMsg)) {
+            hint = '\n→ 호출 한도를 초과했습니다. 잠시 후 다시 시도하거나 복붙 파서를 이용하세요.';
+          } else if (/시간이 초과/i.test(rawMsg)) {
+            hint = '\n→ 네트워크 상태를 확인하거나 표 부분만 더 작게 잘라 다시 올려 보세요.';
+          }
+          $('ocrErrorText').textContent = rawMsg === 'NO_API_KEY'
+            ? hint
+            : '사진 인식에 실패했습니다. (' + rawMsg + ')' + hint;
           $('ocrErrorBox').classList.remove('hidden');
         } finally {
           $('ocrLoadingBox').classList.add('hidden');
@@ -3732,25 +3869,32 @@
         $('settingsInstallBtn').addEventListener('click', triggerInstallPrompt);
         $('recheckPwaBtn').addEventListener('click', () => { updatePwaStatusUI(); showToast('PWA 설치 상태를 다시 확인했어요.'); });
         $('swUpdateBtn').addEventListener('click', async () => {
-          if (!('serviceWorker' in navigator)) {
-            showToast('이 브라우저는 서비스 워커를 지원하지 않아요.');
-            return;
-          }
           try {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (reg) {
-              await reg.update();
-              showToast('서비스 워커 업데이트를 요청했어요.');
-            } else {
-              await navigator.serviceWorker.register('./sw.js', { scope: './' });
-              showToast('서비스 워커를 새로 등록했어요.');
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg) {
+                await reg.update();
+                if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              } else {
+                await navigator.serviceWorker.register('./sw.js', { scope: './' });
+              }
             }
             lastSwError = null;
+            showToast('캐시를 비우고 최신 화면으로 새로고침할게요.');
+            setTimeout(() => {
+              const u = new URL(location.href);
+              u.searchParams.set('v', Date.now().toString());
+              location.replace(u.toString());
+            }, 400);
           } catch (e) {
             lastSwError = e;
             showToast('sw.js 확인 실패: 같은 폴더에 올라갔는지 확인해 주세요.');
+            updatePwaStatusUI();
           }
-          updatePwaStatusUI();
         });
 
         // Closet top buttons
@@ -3966,7 +4110,8 @@
           showToast('저장된 API 키를 삭제했어요.');
         });
         $('saveModelBtn').addEventListener('click', () => {
-          const m = $('geminiModelInput').value.trim() || DEFAULT_MODEL;
+          const m = cleanModelId($('geminiModelInput').value) || DEFAULT_MODEL;
+          $('geminiModelInput').value = m;
           state.settings.geminiModel = m;
           saveState();
           showToast('모델명을 ' + m + '으로 저장했어요.');
@@ -4305,5 +4450,3 @@
   </script>
 </body>
 </html>
-index.html
-index.html 항목을 표시하는 중입니다.
